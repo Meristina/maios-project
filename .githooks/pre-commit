@@ -1,0 +1,14 @@
+#!/bin/sh
+# MAIOS commit-time hard gate — Constitution Article 2 (anti-scope wall).
+# Runs the B0.1 anti-scope scanner ONLY (spec B0.2 §2, D-2). No tests/build/guards.
+# No derogation path, no --force flag, no env-var escape (GR-1 — hard gate).
+
+echo "MAIOS pre-commit: Article 2 anti-scope hard gate"
+npm run --silent check:anti-scope
+code=$?
+if [ "$code" -ne 0 ]; then
+  echo "BLOCKED: anti-scope violation above. Constitution Art. 2 hard gate — commit aborted." >&2
+  echo "(Known local-hook limit: 'git commit --no-verify' bypasses this; CI gate deferred until a remote exists.)" >&2
+  exit "$code"
+fi
+exit 0

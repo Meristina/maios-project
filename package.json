@@ -14,7 +14,8 @@
     "build": "tsc -b",
     "test": "node --test",
     "check:anti-scope": "node scripts/check-anti-scope.mjs",
-    "prebuild": "npm run check:anti-scope"
+    "prebuild": "npm run check:anti-scope",
+    "setup:hooks": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "typescript": "^5.6.0",
