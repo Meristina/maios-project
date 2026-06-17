@@ -109,7 +109,7 @@ brick can bypass it by accident.
 
 - CL-1 — Package manager: npm workspaces.
 - CL-2 — Outbox persistence: small JSON-file store behind an interface.
-- CL-3 — Node baseline: Node 20 LTS.
+- CL-3 — Node baseline: Node >=23.6 — native TS type-stripping lets `node --test` discover and run `.ts` tests without a custom loader.
 
 ## 8. Structural decisions
 

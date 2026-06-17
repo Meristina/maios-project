@@ -22,7 +22,7 @@ Conventions:
 - **Do:** create a private root manifest with
   `"workspaces": ["packages/*","apps/*"]`; scripts: `build` (`tsc -b`),
   `test` (`node --test`), `check:anti-scope` (`node scripts/check-anti-scope.mjs`),
-  and `prebuild` (`npm run check:anti-scope`). Set `"engines": { "node": ">=20" }`.
+  and `prebuild` (`npm run check:anti-scope`). Set `"engines": { "node": ">=23.6" }`.
 - **Validate:** file parses as JSON; `npm pkg get workspaces` lists both globs;
   `prebuild` script present.
 - **Traces:** FR-1, CL-1, CL-3 · plan §3, §7.1

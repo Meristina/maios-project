@@ -76,7 +76,7 @@ persistence only through an injected port (`OutboxStore`).
 
 ## 3. Target layout
 
-npm workspaces, Node 20 LTS, TypeScript project references. No bundler, no
+npm workspaces, Node >=23.6 — native TS type-stripping lets `node --test` discover and run `.ts` tests without a custom loader, TypeScript project references. No bundler, no
 Turborepo/Nx/Lerna, no ESLint/dependency-cruiser/husky/zod.
 
 ```
