@@ -1,0 +1,14 @@
+{
+  "name": "@maios/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MAIOS CLI — composition root; the only place adapters and the host environment live.",
+  "bin": {
+    "maios": "./dist/bin/maios.js"
+  },
+  "main": "./dist/composition.js",
+  "types": "./dist/composition.d.ts",
+  "dependencies": {
+    "@maios/core": "0.1.0"
+  }
+}

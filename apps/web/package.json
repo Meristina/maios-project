@@ -1,0 +1,6 @@
+{
+  "name": "@maios/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MAIOS web shell — placeholder. Not implemented in B0. Headless-first; web shell in a later brick."
+}

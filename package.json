@@ -1,0 +1,23 @@
+{
+  "name": "maios",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MAIOS — production machine for internal, review-ready deliverables. Headless-first; no external action.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "test": "node --test",
+    "check:anti-scope": "node scripts/check-anti-scope.mjs",
+    "prebuild": "npm run check:anti-scope"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^20.12.0"
+  }
+}
