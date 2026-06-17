@@ -1,7 +1,7 @@
 # Spec — B0.1 Foundation Skeleton
 
 brick: B0.1
-status: draft
+status: draft (amended 2026-06-17 — rev 2: FR-2/FR-3/FR-4 reconciled with plan A3)
 depends-on: constitution v1.0.1
 route: heavy (foundation + sensitive surface: governance, anti-scope)
 
@@ -51,16 +51,27 @@ brick can bypass it by accident.
 
 - FR-1 — Monorepo via npm workspaces: packages/core, packages/cli,
   apps/web. All TypeScript. npm run build compiles core and cli.
-- FR-2 — Config boundary: a single typed module in core reads and validates
-  configuration in one place and exposes a typed object. No other module
-  reads process.env directly.
+- FR-2 — Config boundary: core defines and validates configuration in one
+  place — the MaiosConfig type and a pure loadConfig() live in
+  packages/core/src/config/. core never reads process.env; loadConfig() takes
+  the raw environment as an argument and returns a typed, frozen object. cli is
+  the single read site: cli/composition.ts reads process.env and passes the raw
+  values into loadConfig(). No other module reads process.env, and the
+  anti-scope scanner forbids process.env anywhere in packages/core/src to prove
+  the separation.
 - FR-3 — Anti-scope check (static): scripts/check-anti-scope.mjs scans
   packages/core/src for imports of forbidden capabilities
-  (network, email, child_process) and exits non-zero on any match.
-  Wired as npm run check:anti-scope.
+  (network, email, child_process, and filesystem: fs / node:fs /
+  node:fs/promises) and exits non-zero on any match. Wired as
+  npm run check:anti-scope. Filesystem is forbidden in core because the JSON
+  store lives only in a cli adapter (fs-lives-in-adapters); core reaches
+  persistence solely through the injected OutboxStore port.
 - FR-4 — Outbox: a typed OutboxEntry contract and Outbox.record() that
   persists an intent to a local store behind an interface. The outbox has no
-  execute path; recording an intent performs no external action.
+  execute path; recording an intent performs no external action. Read-only
+  access (Outbox.pending() / OutboxStore.list()) exists solely to serve the
+  US-4 n8n read seam — it enumerates recorded intents and still provides no
+  execute/dispatch path.
 - FR-5 — CLI shell: a maios command that runs and prints version/status,
   proving the core-cli wiring.
 - FR-6 — Web shell: apps/web exists as a placeholder with a README stating
