@@ -85,3 +85,5 @@ export function project(lines: readonly string[]): Result<DeliverableEnvelope, P
 
   return ok(env);
 }
+
+import { readFileSync } from 'node:fs';
