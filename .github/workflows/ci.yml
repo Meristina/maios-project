@@ -27,7 +27,15 @@ concurrency:
 
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
+    # Security guard (plan R-6): a self-hosted runner executes PR code on owner
+    # hardware. Run for pull_request ONLY when the PR head is the same repo —
+    # fork PRs never execute here. Same-repo collaborator risk is bounded
+    # operator-side (require workflow approval for non-trusted contributors, P2).
+    # workflow_dispatch (manual bootstrap, R-2) is always allowed.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     steps:
       - name: Checkout
         uses: actions/checkout@v7
