@@ -106,6 +106,22 @@ export type DraftEnvelope = {
   readonly core: EnvelopeCore;
 };
 
+// --- makeDraftEnvelope — the initial-state constructor ------------------
+// Pure constructor over already-validated brands: assembles a DraftEnvelope
+// from an EnvelopeId and a Family. It does NOT re-validate inputs — the
+// guarding lives upstream in the brand factories (makeEnvelopeId mints a
+// non-empty EnvelopeId; Family is a closed 1..10 literal). Construction of
+// the initial draft state -> this factory; ALL subsequent state evolution
+// -> transition() (the only other place envelope variants are built). No
+// `as` cast (R-1): the object literal matches the DraftEnvelope shape
+// exactly, so the brand types flow through without forging. Immutability
+// follows B0.3's readonly-types-only convention (no Object.freeze — same as
+// the brand factories and wasEverReleasedWithoutValidation).
+
+export function makeDraftEnvelope(id: EnvelopeId, family: Family): DraftEnvelope {
+  return { state: 'draft', core: { id, family } };
+}
+
 export type PendingReviewEnvelope = {
   readonly state: 'pending_review';
   readonly core: EnvelopeCore;
