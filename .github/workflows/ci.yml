@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   gate:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     # Security guard (plan R-6): a self-hosted runner executes PR code on owner
     # hardware. Run for pull_request ONLY when the PR head is the same repo —
     # fork PRs never execute here. Same-repo collaborator risk is bounded
