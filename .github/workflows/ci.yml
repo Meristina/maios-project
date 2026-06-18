@@ -1,0 +1,50 @@
+# MAIOS CI — the server-side mechanical gate (B0.5, closes F3's CI half).
+# Constitution Art. 2 (the wall) + Art. 6.2 (hard gate), enforced beyond the
+# local pre-commit hook. A red gate step blocks the merge into the protected
+# branch (required status check configured by the owner).
+#
+# The CI re-runs the EXISTING repo gate scripts verbatim (FR-4, no forked
+# logic): npm ci -> npm run build (prebuild scanner + tsc -b) -> npm test
+# (node --test) -> npm run check:anti-scope. No deploy/CD, no secrets, no
+# matrix (spec §2.2). Gate-only.
+#
+# Node is pinned to the repo baseline (package.json engines: >=23.6) so
+# native type-stripping executes the .ts tests (FR-5, SC-5).
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "23.6"
+
+      - name: Install (npm ci)
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Anti-scope scanner (the wall)
+        run: npm run check:anti-scope
