@@ -38,7 +38,11 @@ server-side by the owner (FR-8) — not expressible in the workflow file.
   (do NOT hardcode from memory). 23.x is current, not LTS — setup-node provisions it from the Node registry (R-3).
 - D-4 `npm ci` (not `npm install`) — reproducible, lockfile-driven; requires a committed lockfile (FR-6, T-1/T-3).
 - D-5 CI invokes the EXISTING scripts verbatim (build/test/check:anti-scope) — no reimplemented gate, no drift (FR-4).
-- D-6 Single runner, no matrix (out of scope §2). Original default `ubuntu-latest` — SUPERSEDED by D-10 (self-hosted).
+- D-6 (amended — see D-10) Runner: `self-hosted` (macOS M4, owner's machine), no matrix. `ubuntu-latest`
+  is blocked by an account-level GitHub billing lock — R-5 was INCORRECT: the lock is account-level, not
+  the volume-based free-minutes quota. Trigger STAYS `pull_request` to main (NOT push), so the gate still
+  blocks merges before they land (FR-3/SC-1 intact); the self-hosted PR code-exec surface is bounded by the
+  fork guard (R-6) on a private single-contributor repo.
 - D-7 `permissions: contents: read`, no secrets referenced — the gate needs none (FR-7).
 - D-8 Protected branch = `main`; foundation/B0 (never merged, stacked since B0.1) becomes main as the
   inaugural use of the model. main points at the current foundation HEAD (the chain was already guarded
@@ -47,9 +51,11 @@ server-side by the owner (FR-8) — not expressible in the workflow file.
 - D-9 Action versions pinned to current majors; the Guardian verifies the latest major at land (R-4) —
   do not assert a version from memory.
 - D-10 (amendment, supersedes D-6's runner) Runner = `self-hosted` (owner's macOS M4) instead of
-  `ubuntu-latest`. Driver: owner elects self-hosted to remove dependency on GitHub-hosted minutes
-  (a billing/sovereignty choice). NOTE: this is contrary to R-5, which assessed hosted minutes as
-  negligible — the switch is an owner preference, not a forced cost fix; recorded for traceability.
+  `ubuntu-latest`. Driver: `ubuntu-latest` (GitHub-hosted) is blocked by an account-level billing lock —
+  a forced constraint, not a preference. This CORRECTS R-5, which wrongly assumed the only cost factor was
+  the volume-based free-minutes quota; the lock is account-level and independent of volume (see corrected
+  R-5). Trigger is KEPT as `pull_request` (this turn's decision) — a push-to-main trigger was considered
+  and REJECTED because it runs post-merge and cannot block merges (would break FR-3/SC-1).
   Mandatory security guard travels with this decision — see R-6. The host stays GitHub (fork 1, D-1);
   only the execution surface moves. Node 23.6 pin (D-3/FR-5) is unchanged — setup-node provisions it on
   the self-hosted host; reproducibility caveat (macOS, not the clean ubuntu image) noted in R-6.
@@ -93,7 +99,10 @@ Performed by the owner with their GitHub account. T2 never does these.
 - R-3 Node 23.x is current, not LTS; the runner must provision it via setup-node. If a future runner drops
   it, pin a still-available >=23.6 version.
 - R-4 action versions (checkout/setup-node) drift; pin current majors and let the Guardian verify latest at land.
-- R-5 CI minutes: a private repo has a free monthly quota; the gate is short. Negligible at this volume.
+- R-5 (CORRECTED — D-6/D-10) Original claim: hosted CI minutes are negligible at this volume — true for
+  the free-minutes quota, but INCOMPLETE. The account also carries an account-level billing lock that
+  blocks GitHub-hosted runners entirely, independent of volume. That lock — not minutes — is why the
+  runner is self-hosted.
 - R-6 (self-hosted exposure, from D-10) A self-hosted runner EXECUTES PR code on owner hardware — the
   single most-warned-against self-hosted pattern, and a direct tension with B0.5's purpose (the gate must
   not become a code-exec vector for the non-admins it constrains). In-repo mitigation: the `gate` job
